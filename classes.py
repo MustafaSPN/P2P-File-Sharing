@@ -12,7 +12,7 @@ class Chunk_Announcer:
         self.num_chunks = 5  # Specify the number of chunks per file (change as needed)
         self.chunks_dir = os.path.join(os.path.dirname(self.file_path), "chunks")
         self.chunk_names = self.divide_file_into_chunks()
-        self.broadcast_address = "255.255.255.255"  # Specify the broadcast IP address to use (change as needed)
+        self.broadcast_address = "192.168.2.255"  # Specify the broadcast IP address to use (change as needed)
         self.broadcast_port = 5001  # Specify the port number to use for broadcasting (change as needed)
         threading.Thread(target=self.broadcast_chunks).start()
     
@@ -21,11 +21,11 @@ class Chunk_Announcer:
             file_data = f.read()
         
         chunk_names = []
-        for i in range(self.num_chunks):
-            start = i * self.chunk_size
-            end = (i + 1) * self.chunk_size
+        for i in range(1, (self.num_chunks+1)):
+            start = 0
+            end = (i) * self.chunk_size
             chunk_data = file_data[start:end]
-            chunk_name = f"{os.path.basename(self.file_path)}_{i}"
+            chunk_name = f"{os.path.basename(self.file_path[:-4])}_{i}"
             chunk_path = os.path.join(self.chunks_dir, chunk_name)
 
             if not os.path.exists(self.chunks_dir):
@@ -41,7 +41,7 @@ class Chunk_Announcer:
     def broadcast_chunks(self):
         while True:
             chunk_files = os.listdir(self.chunks_dir)
-            chunk_names = [chunk_file for chunk_file in chunk_files if chunk_file.startswith(os.path.basename(self.file_path))]
+            chunk_names = [chunk_file for chunk_file in chunk_files if chunk_file.startswith(os.path.basename(self.file_path[:-4]))]
             chunk_names_json = json.dumps({"chunks": chunk_names}).encode()
             
             with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
@@ -117,7 +117,7 @@ class Chunk_Downloader:
         self.load_content_dict()
         content_name = input('Please specify the content you want to download. (e.g. "forest.png"): ')
 
-        chunks = [f"{content_name}_{i}" for i in range(5)]
+        chunks = [f"{content_name}_{i}" for i in range(1, 6)]
         log_path = os.path.join(self.logs_dir, f"{content_name}-download.log")
 
         for chunk_name in chunks:
